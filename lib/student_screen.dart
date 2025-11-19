@@ -12,22 +12,35 @@ class StudentsPage extends StatelessWidget {
       body: StreamBuilder<QuerySnapshot>(
         stream: FirebaseFirestore.instance.collection('students').snapshots(),
         builder: (context, snapshot) {
+
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(child: CircularProgressIndicator());
           }
 
+
+          if (!snapshot.hasData || snapshot.data == null) {
+            return Center(child: Text("No data found"));
+          }
+
           final docs = snapshot.data!.docs;
+
+          if (docs.isEmpty) {
+            return Center(child: Text("No students found"));
+          }
 
           return ListView.builder(
             itemCount: docs.length,
-            itemBuilder: (context, i) {
-              final data = docs[i].data() as Map<String, dynamic>;
+            itemBuilder: (context, index) {
+              final data = docs[index].data() as Map<String, dynamic>;
+
+              final name = data["name"] ?? "No Name";
+              final roll = data["rollNumber"]?.toString() ?? "-";
+              final course = data["course"] ?? "-";
 
               return ListTile(
-                title: Text(data['name']),
-                subtitle: Text(
-                  "Roll: ${data['rollNumber']} | Course: ${data['course']}",
-                ),
+                leading: CircleAvatar(child: Text(name[0])),
+                title: Text(name),
+                subtitle: Text("Roll: $roll | Course: $course"),
               );
             },
           );
